@@ -1,25 +1,26 @@
-import { useContext } from "react";
-import { Link } from "react-router-dom";
-import { GameContext } from "../contexts/GameContext";
-import logo from "../assets/logo.svg";
-import Button from "./common/Button";
+import { Button } from "@/components/ui/button";
+import logo from "@/assets/logo.svg";
+import { useNavigate } from "react-router-dom";
 
-const Game = () => {
-  const { gameState, resetGameState } = useContext(GameContext);
+const Home = () => {
+  const navigate = useNavigate();
+
   return (
-    <>
-      <img src={logo} />
-      <div className="flex space-x-4 mt-4">
-        <Button onClick={resetGameState}>
-          <Link to="/setup">New Game</Link>
-        </Button>
-        <Button>
-          <Link to="/setup">Resume Game</Link>
-          {gameState?.round && <Link to="/setup">Resume Game</Link>}
-        </Button>
-      </div>
-    </>
+    <div className="flex flex-col items-center justify-center text-center">
+      <img
+        src={logo}
+        alt="Family Feud Logo"
+        className="w-[32rem] h-auto mb-6"
+      />
+      <Button
+        onClick={() => navigate("/setup")}
+        variant="secondary"
+        className="font-bold"
+      >
+        Start Game
+      </Button>
+    </div>
   );
 };
 
-export default Game;
+export default Home;
