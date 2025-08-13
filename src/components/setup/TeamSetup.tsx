@@ -12,18 +12,34 @@ import {
   CardContent,
   CardDescription,
 } from "@/components/ui/card";
+import type { Question } from "@/context/types";
 
 const TeamSetup = () => {
-  const [team1, setTeam1] = useState("");
-  const [team2, setTeam2] = useState("");
+  const {
+    team1: contextTeam1,
+    team2: contextTeam2,
+    setTeam1,
+    setTeam2,
+    setQuestions,
+    questions,
+  } = useGameContext();
+  const [team1, setTeam1Local] = useState(contextTeam1);
+  const [team2, setTeam2Local] = useState(contextTeam2);
+  const [localQuestions, setLocalQuestions] = useState<Question[]>(questions);
   const navigate = useNavigate();
-  const { questions } = useGameContext();
+
+  const handleQuestionsLoaded = (questions: Question[]) => {
+    setLocalQuestions(questions);
+  };
 
   const handleStartGame = () => {
-    if (team1 && team2) {
+    if (team1 && team2 && localQuestions.length > 0) {
+      setTeam1(team1);
+      setTeam2(team2);
+      setQuestions(localQuestions);
       navigate("/game");
     } else {
-      alert("Please enter names for both teams.");
+      alert("Please enter names for both teams and upload questions.");
     }
   };
 
@@ -40,18 +56,18 @@ const TeamSetup = () => {
               type="text"
               placeholder="Enter Team 1 Name"
               value={team1}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                setTeam1(e.target.value)
-              }
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                setTeam1Local(e.target.value);
+              }}
               className="max-w-xs"
             />
             <Input
               type="text"
               placeholder="Enter Team 2 Name"
               value={team2}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                setTeam2(e.target.value)
-              }
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                setTeam2Local(e.target.value);
+              }}
               className="max-w-xs"
             />
           </div>
@@ -60,13 +76,13 @@ const TeamSetup = () => {
             <p className="text-sm text-muted-foreground mb-2">
               Upload a JSON file with your game questions.
             </p>
-            <FileUpload />
+            <FileUpload onQuestionsLoaded={handleQuestionsLoaded} />
+            <QuestionList questions={localQuestions} />
           </div>
-          <QuestionList questions={questions} />
           <Button
             onClick={handleStartGame}
             className="max-w-xs mt-4 self-end"
-            disabled={!team1 || !team2 || questions.length === 0}
+            disabled={!team1 || !team2 || localQuestions.length === 0}
           >
             Start Game
           </Button>

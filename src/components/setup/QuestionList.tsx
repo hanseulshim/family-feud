@@ -1,4 +1,4 @@
-import type { Question } from "@/context/GameContext";
+import type { Question } from "@/context/types";
 
 interface QuestionListProps {
   questions: Question[];

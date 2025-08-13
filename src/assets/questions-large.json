@@ -1,0 +1,112 @@
+[
+  {
+    "question": "Name something you might find in a backpack.",
+    "answers": [
+      { "answer": "Books", "points": 35 },
+      { "answer": "Laptop", "points": 25 },
+      { "answer": "Pens", "points": 15 },
+      { "answer": "Snacks", "points": 10 },
+      { "answer": "Water bottle", "points": 8 },
+      { "answer": "Homework", "points": 7 }
+    ]
+  },
+  {
+    "question": "Name a popular pizza topping.",
+    "answers": [
+      { "answer": "Pepperoni", "points": 40 },
+      { "answer": "Mushrooms", "points": 20 },
+      { "answer": "Sausage", "points": 15 },
+      { "answer": "Onions", "points": 10 },
+      { "answer": "Olives", "points": 8 },
+      { "answer": "Peppers", "points": 7 }
+    ]
+  },
+  {
+    "question": "Name something you do before going to bed.",
+    "answers": [
+      { "answer": "Brush teeth", "points": 35 },
+      { "answer": "Read", "points": 20 },
+      { "answer": "Shower", "points": 18 },
+      { "answer": "Set alarm", "points": 12 },
+      { "answer": "Watch TV", "points": 10 },
+      { "answer": "Drink water", "points": 5 }
+    ]
+  },
+  {
+    "question": "Name a fruit you might put in a smoothie.",
+    "answers": [
+      { "answer": "Banana", "points": 30 },
+      { "answer": "Strawberry", "points": 25 },
+      { "answer": "Blueberry", "points": 20 },
+      { "answer": "Mango", "points": 12 },
+      { "answer": "Pineapple", "points": 8 },
+      { "answer": "Apple", "points": 5 }
+    ]
+  },
+  {
+    "question": "Name a reason people wake up in the middle of the night.",
+    "answers": [
+      { "answer": "Bathroom", "points": 40 },
+      { "answer": "Thirsty", "points": 20 },
+      { "answer": "Noise", "points": 15 },
+      { "answer": "Nightmare", "points": 10 },
+      { "answer": "Hunger", "points": 8 },
+      { "answer": "Check time", "points": 7 }
+    ]
+  },
+  {
+    "question": "Name something you associate with summer.",
+    "answers": [
+      { "answer": "Beach", "points": 35 },
+      { "answer": "Sun", "points": 25 },
+      { "answer": "Ice cream", "points": 15 },
+      { "answer": "Vacation", "points": 12 },
+      { "answer": "Swimming", "points": 8 },
+      { "answer": "BBQ", "points": 5 }
+    ]
+  },
+  {
+    "question": "Name a household chore you hate doing.",
+    "answers": [
+      { "answer": "Dishes", "points": 30 },
+      { "answer": "Laundry", "points": 25 },
+      { "answer": "Vacuuming", "points": 18 },
+      { "answer": "Dusting", "points": 12 },
+      { "answer": "Taking out trash", "points": 10 },
+      { "answer": "Cleaning bathroom", "points": 5 }
+    ]
+  },
+  {
+    "question": "Name something you might see at a circus.",
+    "answers": [
+      { "answer": "Clown", "points": 35 },
+      { "answer": "Elephant", "points": 25 },
+      { "answer": "Acrobat", "points": 15 },
+      { "answer": "Lion", "points": 12 },
+      { "answer": "Juggler", "points": 8 },
+      { "answer": "Ringmaster", "points": 5 }
+    ]
+  },
+  {
+    "question": "Name a popular board game.",
+    "answers": [
+      { "answer": "Monopoly", "points": 40 },
+      { "answer": "Chess", "points": 20 },
+      { "answer": "Scrabble", "points": 15 },
+      { "answer": "Clue", "points": 10 },
+      { "answer": "Risk", "points": 8 },
+      { "answer": "Candy Land", "points": 7 }
+    ]
+  },
+  {
+    "question": "Name something you do on a rainy day.",
+    "answers": [
+      { "answer": "Read", "points": 30 },
+      { "answer": "Watch TV", "points": 25 },
+      { "answer": "Sleep", "points": 18 },
+      { "answer": "Bake", "points": 12 },
+      { "answer": "Play games", "points": 10 },
+      { "answer": "Clean", "points": 5 }
+    ]
+  }
+]
