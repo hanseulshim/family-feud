@@ -13,7 +13,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
   const [round, setRound] = useState(1);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [currentTeam, setCurrentTeam] = useState<"team1" | "team2">("team1");
-  const [currentQuestion, setCurrentQuestion] = useState<Question | null>(null);
 
   const updateScore = (team: "team1" | "team2", points: number) => {
     if (team === "team1") {
@@ -27,6 +26,8 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
     setRound((prev) => prev + 1);
   };
 
+  const currentQuestion = questions[round - 1];
+
   return (
     <GameContext.Provider
       value={{
@@ -39,7 +40,6 @@ export const GameProvider = ({ children }: { children: ReactNode }) => {
         currentTeam,
         setCurrentTeam,
         currentQuestion,
-        setCurrentQuestion,
         setTeam1,
         setTeam2,
         updateScore,
