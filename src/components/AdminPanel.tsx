@@ -1,16 +1,17 @@
-import { useGameContext } from "@/context/GameContext";
-import React, { useState } from "react";
+import { useState } from "react";
+import { useGameStore } from "@/store/useGameStore";
+import { currentQuestionSelector } from "@/store/selectors";
 
 const AdminPanel = () => {
   const {
-    currentQuestion,
     score1,
     score2,
     updateScore,
     currentTeam,
     setCurrentTeam,
     nextRound,
-  } = useGameContext();
+  } = useGameStore();
+  const currentQuestion = useGameStore(currentQuestionSelector);
 
   // Track which answers are revealed for this round
   const [revealed, setRevealed] = useState<boolean[]>(

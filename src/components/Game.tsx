@@ -1,7 +1,8 @@
-import { useGameContext } from "@/context/GameContext";
+import { useGameStore } from "@/store/useGameStore";
+import { currentQuestionSelector } from "@/store/selectors";
 
 const Game = () => {
-  const { currentQuestion } = useGameContext();
+  const currentQuestion = useGameStore(currentQuestionSelector);
   return (
     <div className="flex flex-col items-center justify-center bg-board text-center px-4 md:px-12 py-8 md:py-16 w-full min-h-[100vh] box-border">
       {currentQuestion ? (

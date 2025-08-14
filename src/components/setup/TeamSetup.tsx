@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useGameContext } from "@/context/GameContext";
+import { useGameStore } from "@/store/useGameStore";
 import FileUpload from "./FileUpload";
 import QuestionList from "./QuestionList";
 import {
@@ -12,7 +12,7 @@ import {
   CardContent,
   CardDescription,
 } from "@/components/ui/card";
-import type { Question } from "@/context/types";
+import type { Question } from "@/store/types";
 
 const TeamSetup = () => {
   const {
@@ -22,7 +22,7 @@ const TeamSetup = () => {
     setTeam2,
     setQuestions,
     questions,
-  } = useGameContext();
+  } = useGameStore();
   const [team1, setTeam1Local] = useState(contextTeam1);
   const [team2, setTeam2Local] = useState(contextTeam2);
   const [localQuestions, setLocalQuestions] = useState<Question[]>(questions);

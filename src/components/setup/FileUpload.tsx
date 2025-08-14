@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { QuestionsSchema } from "@/utils/validation";
 import { FaTimes } from "react-icons/fa";
-import type { Question } from "@/context/types";
+import type { Question } from "@/store/types";
 
 const FileUpload = ({
   onQuestionsLoaded,

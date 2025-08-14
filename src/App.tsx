@@ -4,23 +4,18 @@ import TeamSetup from "@/components/setup/TeamSetup";
 import Game from "@/components/Game";
 import AdminPanel from "@/components/AdminPanel";
 import Layout from "@/components/Layout";
-import { GameProvider } from "@/context/GameContext";
 
-function App() {
-  return (
-    <Router>
-      <GameProvider>
-        <Layout>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/setup" element={<TeamSetup />} />
-            <Route path="/game" element={<Game />} />
-            <Route path="/admin" element={<AdminPanel />} />
-          </Routes>
-        </Layout>
-      </GameProvider>
-    </Router>
-  );
-}
+const App = () => (
+  <Router>
+    <Layout>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/setup" element={<TeamSetup />} />
+        <Route path="/game" element={<Game />} />
+        <Route path="/admin" element={<AdminPanel />} />
+      </Routes>
+    </Layout>
+  </Router>
+);
 
 export default App;

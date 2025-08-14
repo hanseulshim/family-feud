@@ -1,4 +1,4 @@
-import type { Question } from "@/context/types";
+import type { Question } from "@/store/types";
 
 interface QuestionListProps {
   questions: Question[];
