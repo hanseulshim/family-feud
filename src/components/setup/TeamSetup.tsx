@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,7 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import type { Question } from "@/store/types";
+import { broadcastState } from "@/hooks/useRealtimeGame";
 
 const TeamSetup = () => {
   const {
@@ -28,6 +29,13 @@ const TeamSetup = () => {
   const [localQuestions, setLocalQuestions] = useState<Question[]>(questions);
   const navigate = useNavigate();
 
+  useEffect(() => {
+    if (contextTeam1 && contextTeam2 && questions.length > 0) {
+      navigate("/admin", { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleQuestionsLoaded = (questions: Question[]) => {
     setLocalQuestions(questions);
   };
@@ -37,7 +45,9 @@ const TeamSetup = () => {
       setTeam1(team1);
       setTeam2(team2);
       setQuestions(localQuestions);
-      navigate("/game");
+      // Defer broadcast until state has been set
+      setTimeout(() => broadcastState(), 0);
+      navigate("/admin");
     } else {
       alert("Please enter names for both teams and upload questions.");
     }

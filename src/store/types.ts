@@ -21,4 +21,20 @@ export type GameState = {
   nextRound: () => void;
   setQuestions: (questions: Question[]) => void;
   currentQuestion: Question | undefined;
+  // New round state
+  revealed: boolean[]; // which answers revealed for current round
+  strikes: number; // 0-3
+  roundAwarded: boolean; // whether points already banked
+  toggleReveal: (index: number) => void;
+  addStrike: () => void;
+  removeStrike: () => void;
+  awardRound: (team: "team1" | "team2") => void;
+  clearStrikes: () => void;
+  // Game lifecycle
+  gameFinished: boolean;
+  finishGame: () => void;
+  isQuestionVisible: boolean;
+  setQuestionVisible?: (visible: boolean) => void;
+  pointMultiplier: number;
+  setPointMultiplier: (m: number) => void;
 };

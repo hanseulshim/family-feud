@@ -1,141 +1,108 @@
 import { useState } from "react";
 import { useGameStore } from "@/store/useGameStore";
 import { currentQuestionSelector } from "@/store/selectors";
+import { useRealtimeGame } from "@/hooks/useRealtimeGame";
+import { TeamScoreboard } from "./Admin/TeamScoreboard";
+import { ViewerToggle } from "./Admin/ViewerToggle";
+import { AnswerGrid } from "./Admin/AnswerGrid";
+import { StrikesPanel } from "./Admin/StrikesPanel";
+import { RoundPointsPanel } from "./Admin/RoundPointsPanel";
+import { ProgressPanel } from "./Admin/ProgressPanel";
+import { toggleMute, isMuted } from "@/lib/sfx";
+import { MultiplierPanel } from "./Admin/MultiplierPanel";
 
 const AdminPanel = () => {
-  const {
-    score1,
-    score2,
-    updateScore,
-    currentTeam,
-    setCurrentTeam,
-    nextRound,
-  } = useGameStore();
+  useRealtimeGame(true);
   const currentQuestion = useGameStore(currentQuestionSelector);
+  const [muted, setMuted] = useState(isMuted());
 
-  // Track which answers are revealed for this round
-  const [revealed, setRevealed] = useState<boolean[]>(
-    currentQuestion ? Array(currentQuestion.answers.length).fill(false) : []
-  );
-
-  // Track strikes for the round
-  const [strikes, setStrikes] = useState<number>(0);
-
-  if (!currentQuestion) return <div>No question loaded.</div>;
-
-  const handleReveal = (idx: number) => {
-    setRevealed((prev) => {
-      const copy = [...prev];
-      copy[idx] = !copy[idx];
-      return copy;
-    });
+  const handleToggleMute = () => {
+    toggleMute();
+    const next = isMuted();
+    if (!next) {
+      /* no auto theme play on unmute */
+    }
+    setMuted(next);
   };
 
-  const handleStrike = () => setStrikes((s) => Math.min(s + 1, 3));
-  const handleUndoStrike = () => setStrikes((s) => Math.max(s - 1, 0));
-
-  const handleAwardPoints = (team: "team1" | "team2", points: number) => {
-    updateScore(team, points);
-  };
+  if (!currentQuestion) {
+    return (
+      <div className="w-full max-w-[1600px] flex items-center justify-center bg-neutral-900 text-neutral-100 py-12 px-6">
+        <div className="max-w-md text-center space-y-4">
+          <h2 className="text-2xl font-semibold tracking-wide">
+            Control Board
+          </h2>
+          <p className="text-neutral-300 text-sm">
+            No game data loaded. Start a game on the setup page.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="p-8 max-w-3xl mx-auto">
-      <h2 className="text-2xl font-bold mb-4">Admin Panel</h2>
-      <div className="mb-6">
-        <div className="font-semibold mb-2">Question:</div>
-        <div className="bg-secondary text-primary rounded p-4 text-lg mb-4">
-          {currentQuestion.question}
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-          {currentQuestion.answers.map((ans, idx) => (
-            <div key={idx} className="flex items-center gap-2">
+    <div className="w-full max-w-[1600px] bg-neutral-900 text-neutral-100 py-8 px-5">
+      <div className="max-w-6xl mx-auto space-y-8">
+        <header className="space-y-6">
+          <div className="flex items-center justify-between gap-4">
+            <h1 className="text-3xl font-extrabold tracking-wide flex items-center gap-4">
+              Control Board
+            </h1>
+            <div className="flex items-center gap-2">
               <button
-                className={`px-4 py-2 rounded font-bold border-2 ${
-                  revealed[idx]
-                    ? "bg-success text-white border-success"
-                    : "bg-slot text-slot-text border-slot"
-                }`}
-                onClick={() => handleReveal(idx)}
+                onClick={handleToggleMute}
+                aria-label={muted ? "Unmute audio" : "Mute audio"}
+                title={muted ? "Unmute audio" : "Mute audio"}
+                className="p-2 rounded-md border border-neutral-600/60 bg-neutral-800/70 hover:bg-neutral-700/70 text-neutral-300 hover:text-neutral-100 transition focus:outline-none focus:ring-2 focus:ring-neutral-400/50 cursor-pointer"
               >
-                {revealed[idx] ? ans.answer + " (" + ans.points + ")" : idx + 1}
+                {muted ? (
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    className="w-5 h-5"
+                  >
+                    <path d="M16.5 12a4.5 4.5 0 0 0-4.5-4.5v9a4.5 4.5 0 0 0 4.5-4.5Zm-4.5-7.5a7.5 7.5 0 0 1 7.5 7.5 7.47 7.47 0 0 1-1.803 4.882l1.661 1.661a.75.75 0 1 1-1.06 1.06l-18-18a.75.75 0 0 1 1.06-1.06l5.159 5.159L12 4.5Zm-1.5 5.439 4.061 4.061A3 3 0 0 1 10.5 12v-2.061Z" />
+                    <path d="M8.25 8.25v7.5H5.118a.75.75 0 0 1-.53-.22L2.47 15.41a.75.75 0 0 1-.22-.53V9.12a.75.75 0 0 1 .22-.53l2.118-2.118a.75.75 0 0 1 .53-.22H8.25Z" />
+                  </svg>
+                ) : (
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    className="w-5 h-5"
+                  >
+                    <path d="M12 4.5a.75.75 0 0 0-1.28-.53L7.94 6.75H5.118a.75.75 0 0 0-.53.22L2.47 9.088a.75.75 0 0 0-.22.53v4.764c0 .199.079.389.22.53l2.118 2.118c.141.141.331.22.53.22H7.94l2.78 2.78A.75.75 0 0 0 12 19.5v-15Z" />
+                    <path d="M16.5 12a4.5 4.5 0 0 0-4.5-4.5v1.5a3 3 0 0 1 3 3 3 3 0 0 1-3 3v1.5a4.5 4.5 0 0 0 4.5-4.5Z" />
+                    <path d="M12 5.25v1.5a5.25 5.25 0 0 1 0 10.5v1.5a6.75 6.75 0 0 0 0-13.5Z" />
+                  </svg>
+                )}
               </button>
             </div>
-          ))}
-        </div>
-      </div>
-      <div className="mb-6">
-        <div className="font-semibold mb-2">Strikes:</div>
-        <div className="flex items-center gap-2">
-          {[...Array(strikes)].map((_, i) => (
-            <span key={i} className="text-danger text-3xl font-black">
-              X
-            </span>
-          ))}
-          <button
-            className="bg-danger text-white px-3 py-1 rounded"
-            onClick={handleStrike}
-            disabled={strikes >= 3}
-          >
-            +
-          </button>
-          <button
-            className="bg-info text-white px-3 py-1 rounded"
-            onClick={handleUndoStrike}
-            disabled={strikes === 0}
-          >
-            -
-          </button>
-        </div>
-      </div>
-      <div className="mb-6">
-        <div className="font-semibold mb-2">Award Points:</div>
-        <div className="flex gap-4">
-          <button
-            className="bg-success text-white px-4 py-2 rounded"
-            onClick={() => handleAwardPoints("team1", 10)}
-          >
-            +10 to Team 1 (Current: {score1})
-          </button>
-          <button
-            className="bg-success text-white px-4 py-2 rounded"
-            onClick={() => handleAwardPoints("team2", 10)}
-          >
-            +10 to Team 2 (Current: {score2})
-          </button>
-        </div>
-      </div>
-      <div className="mb-6">
-        <div className="font-semibold mb-2">Current Team:</div>
-        <div className="flex gap-4">
-          <button
-            className={`px-4 py-2 rounded border-2 ${
-              currentTeam === "team1"
-                ? "bg-primary text-white"
-                : "bg-board-accent text-primary"
-            }`}
-            onClick={() => setCurrentTeam("team1")}
-          >
-            Team 1
-          </button>
-          <button
-            className={`px-4 py-2 rounded border-2 ${
-              currentTeam === "team2"
-                ? "bg-primary text-white"
-                : "bg-board-accent text-primary"
-            }`}
-            onClick={() => setCurrentTeam("team2")}
-          >
-            Team 2
-          </button>
-        </div>
-      </div>
-      <div>
-        <button
-          className="bg-tertiary text-white px-6 py-2 rounded"
-          onClick={nextRound}
-        >
-          Next Round
-        </button>
+          </div>
+          <div className="grid gap-6 md:grid-cols-3">
+            <div className="md:col-span-2">
+              <TeamScoreboard />
+            </div>
+            <ViewerToggle />
+          </div>
+        </header>
+        <section className="rounded-xl border border-neutral-700/60 bg-neutral-800/60 p-6 shadow-[0_0_0_1px_rgba(255,255,255,0.05),0_4px_20px_-5px_rgba(0,0,0,0.6)] space-y-6">
+          <div className="flex flex-col md:flex-row md:items-start gap-6">
+            <div className="flex-1 space-y-4">
+              <AnswerGrid />
+            </div>
+            <div className="w-full md:w-64 space-y-6">
+              <StrikesPanel />
+              <MultiplierPanel />
+              <RoundPointsPanel />
+              <ProgressPanel />
+            </div>
+          </div>
+        </section>
+        <footer className="pt-2 text-center text-neutral-500 text-[10px] tracking-widest uppercase">
+          Family Feud Control Board
+        </footer>
       </div>
     </div>
   );

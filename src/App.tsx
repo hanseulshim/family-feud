@@ -1,7 +1,7 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Home from "@/components/Home";
 import TeamSetup from "@/components/setup/TeamSetup";
-import Game from "@/components/Game";
+import Game from "@/components/Game/Game";
 import AdminPanel from "@/components/AdminPanel";
 import Layout from "@/components/Layout";
 
