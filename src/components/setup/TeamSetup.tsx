@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,13 +28,6 @@ const TeamSetup = () => {
   const [team2, setTeam2Local] = useState(contextTeam2);
   const [localQuestions, setLocalQuestions] = useState<Question[]>(questions);
   const navigate = useNavigate();
-
-  useEffect(() => {
-    if (contextTeam1 && contextTeam2 && questions.length > 0) {
-      navigate("/admin", { replace: true });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const handleQuestionsLoaded = (questions: Question[]) => {
     setLocalQuestions(questions);
