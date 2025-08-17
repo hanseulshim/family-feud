@@ -18,6 +18,7 @@ export type GameState = {
   setTeam1: (name: string) => void;
   setTeam2: (name: string) => void;
   updateScore: (team: "team1" | "team2", points: number) => void;
+  setScore?: (team: "team1" | "team2", value: number) => void; // direct override
   nextRound: () => void;
   setQuestions: (questions: Question[]) => void;
   currentQuestion: Question | undefined;

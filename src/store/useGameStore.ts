@@ -38,6 +38,12 @@ export const useGameStore = create<GameStore>((set, get) => ({
     if (team === "team1") set((s) => ({ score1: s.score1 + points }));
     else set((s) => ({ score2: s.score2 + points }));
   },
+  // Direct score override (admin manual adjustment)
+  setScore: (team: "team1" | "team2", value: number) => {
+    if (Number.isNaN(value) || value < 0) return;
+    if (team === "team1") set({ score1: Math.floor(value) });
+    else set({ score2: Math.floor(value) });
+  },
   toggleReveal: (index: number) => {
     if (get().gameFinished) return;
     const q = get().questions[get().round - 1];
