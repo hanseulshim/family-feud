@@ -63,3 +63,11 @@ export const stopTheme = () => {
     theme.currentTime = 0;
   }
 };
+
+// New helpers
+export const isThemeEnabled = () => themeWanted;
+export const isThemePlaying = () => !!theme && !theme.paused && themeWanted;
+export const toggleTheme = () => {
+  if (themeWanted) pauseTheme();
+  else playTheme();
+};

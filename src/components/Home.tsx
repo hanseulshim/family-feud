@@ -3,8 +3,8 @@ import logo from "@/assets/logo.svg";
 import { useNavigate } from "react-router-dom";
 import { useGameStore } from "@/store/useGameStore";
 import { broadcastReset } from "@/hooks/useRealtimeGame";
-import { playTheme } from "@/lib/sfx";
 import { loadPersistedGame, getStoredGameCode } from "@/lib/persistence";
+import { playTheme } from "@/lib/sfx";
 import { useState, useEffect, useCallback } from "react";
 import { Input } from "./ui/input";
 
@@ -26,7 +26,6 @@ const Home = () => {
       try {
         setLoading(true);
         await loadPersistedGame(code);
-        playTheme();
         navigate("/game");
       } catch {
         setError("Code not found");
@@ -37,20 +36,31 @@ const Home = () => {
     [resumeCode, navigate]
   );
 
+  // Only run on mount or when stored/hasGame changes so user can edit the input.
   useEffect(() => {
     if (stored && !hasGame) setResumeCode(stored);
     const params = new URLSearchParams(window.location.search);
     const p = params.get("code");
     if (p && /^\d{4}$/.test(p)) {
       setResumeCode(p);
-      if (!hasGame) void handleResumeByCode(p);
+      if (!hasGame) {
+        // attempt auto-resume once
+        (async () => {
+          try {
+            await loadPersistedGame(p);
+            navigate("/game");
+          } catch {
+            /* ignore */
+          }
+        })();
+      }
     }
-  }, [stored, hasGame, handleResumeByCode]);
+  }, [stored, hasGame, navigate]);
 
   const handleNewGame = () => {
-    playTheme();
     useGameStore.getState().reset();
     broadcastReset();
+    playTheme();
     navigate("/setup");
   };
 
@@ -65,7 +75,7 @@ const Home = () => {
         <Button onClick={handleNewGame} variant="secondary" className="h-10">
           Start New Game
         </Button>
-        <div className="flex items-center gap-2 bg-white/10 px-3 h-10 rounded-md">
+        <div className="flex items-center gap-2">
           <Input
             placeholder="Game Code"
             maxLength={4}
@@ -79,13 +89,13 @@ const Home = () => {
                 void handleResumeByCode();
               }
             }}
-            className="w-24 h-full text-center tracking-widest font-mono"
+            className="w-24 h-10 text-center tracking-widest font-mono"
           />
           <Button
             variant="secondary"
             disabled={resumeCode.length !== 4 || loading}
             onClick={() => void handleResumeByCode()}
-            className="h-full"
+            className="h-10"
           >
             {loading ? "Loading..." : "Resume"}
           </Button>

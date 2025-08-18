@@ -9,7 +9,7 @@ import { AnswerGrid } from "./Admin/AnswerGrid";
 import { StrikesPanel } from "./Admin/StrikesPanel";
 import { RoundPointsPanel } from "./Admin/RoundPointsPanel";
 import { ProgressPanel } from "./Admin/ProgressPanel";
-import { toggleMute, isMuted } from "@/lib/sfx";
+import { toggleMute, isMuted, toggleTheme, isThemePlaying } from "@/lib/sfx";
 import { MultiplierPanel } from "./Admin/MultiplierPanel";
 import { useEffect, useState as useReactState } from "react";
 import { storeGameCode } from "@/lib/persistence";
@@ -19,6 +19,7 @@ const AdminPanel = () => {
   useAutoResumeGame();
   const currentQuestion = useGameStore(currentQuestionSelector);
   const [muted, setMuted] = useState(isMuted());
+  const [themeOn, setThemeOn] = useState(isThemePlaying());
   const gameCode = useGameStore((s) => s.gameCode);
   const lastSavedAt = useGameStore((s) => s.lastSavedAt);
   const [copied, setCopied] = useReactState(false);
@@ -35,6 +36,10 @@ const AdminPanel = () => {
       /* no auto theme play on unmute */
     }
     setMuted(next);
+  };
+  const handleToggleTheme = () => {
+    toggleTheme();
+    setThemeOn(isThemePlaying());
   };
 
   if (!currentQuestion) {
@@ -88,6 +93,32 @@ const AdminPanel = () => {
               )}
             </h1>
             <div className="flex items-center gap-2">
+              <button
+                onClick={handleToggleTheme}
+                aria-label={themeOn ? "Pause theme music" : "Play theme music"}
+                title={themeOn ? "Pause theme" : "Play theme"}
+                className="p-2 rounded-md border border-neutral-600/60 bg-neutral-800/70 hover:bg-neutral-700/70 text-neutral-300 hover:text-neutral-100 transition focus:outline-none focus:ring-2 focus:ring-neutral-400/50 cursor-pointer"
+              >
+                {themeOn ? (
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    className="w-5 h-5"
+                  >
+                    <path d="M6.75 5.25a.75.75 0 0 1 .75.75v12a.75.75 0 0 1-1.5 0v-12a.75.75 0 0 1 .75-.75Zm9.75.75a.75.75 0 0 0-1.5 0v12a.75.75 0 0 0 1.5 0v-12Z" />
+                  </svg>
+                ) : (
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    className="w-5 h-5"
+                  >
+                    <path d="M4.5 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.574 0 3.286L7.279 19.99C6.029 20.677 4.5 19.773 4.5 18.347V5.653Z" />
+                  </svg>
+                )}
+              </button>
               <button
                 onClick={handleToggleMute}
                 aria-label={muted ? "Unmute audio" : "Mute audio"}
