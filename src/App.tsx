@@ -1,31 +1,21 @@
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import Layout from "./components/Layout";
-import Home from "./components/Home";
-import Setup from "./components/Setup/Setup";
-import { GameProvider } from "./contexts/GameContext";
-import "./index.css";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import Home from "@/components/Home";
+import TeamSetup from "@/components/setup/TeamSetup";
+import Game from "@/components/Game/Game";
+import AdminPanel from "@/components/AdminPanel";
+import Layout from "@/components/Layout";
 
-const router = createBrowserRouter([
-  {
-    path: "/",
-    element: <Layout />,
-    children: [
-      {
-        index: true,
-        element: <Home />,
-      },
-      {
-        path: "setup",
-        element: <Setup />,
-      },
-    ],
-  },
-]);
+const App = () => (
+  <Router>
+    <Layout>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/setup" element={<TeamSetup />} />
+        <Route path="/game" element={<Game />} />
+        <Route path="/admin" element={<AdminPanel />} />
+      </Routes>
+    </Layout>
+  </Router>
+);
 
-export default function App() {
-  return (
-    <GameProvider>
-      <RouterProvider router={router} />
-    </GameProvider>
-  );
-}
+export default App;

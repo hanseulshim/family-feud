@@ -1,0 +1,72 @@
+[
+  {
+    "question": "Name a food that's a total breakfast imposter.",
+    "answers": [
+      { "answer": "Waffles", "points": 30 },
+      { "answer": "Pancakes", "points": 25 },
+      { "answer": "Doughnuts", "points": 20 },
+      { "answer": "Muffins", "points": 15 },
+      { "answer": "Cereal", "points": 10 }
+    ]
+  },
+  {
+    "question": "Name a funny sound a pet makes.",
+    "answers": [
+      { "answer": "Squeaky toy sound", "points": 35 },
+      { "answer": "Snoring", "points": 25 },
+      { "answer": "Dog barking", "points": 20 },
+      { "answer": "Cat meowing", "points": 15 },
+      { "answer": "Purring", "points": 5 }
+    ]
+  },
+  {
+    "question": "What is the worst superpower to have?",
+    "answers": [
+      { "answer": "Invisibility", "points": 30 },
+      { "answer": "Mind reading", "points": 25 },
+      { "answer": "Super speed", "points": 20 },
+      { "answer": "Flight", "points": 15 },
+      { "answer": "Strength", "points": 10 }
+    ]
+  },
+  {
+    "question": "Name something a kid would hide in their backpack.",
+    "answers": [
+      { "answer": "Candy", "points": 40 },
+      { "answer": "Video games", "points": 25 },
+      { "answer": "Toys", "points": 15 },
+      { "answer": "Comic books", "points": 10 },
+      { "answer": "Snacks", "points": 5 }
+    ]
+  },
+  {
+    "question": "Name an animal that would be a bad roommate.",
+    "answers": [
+      { "answer": "Bear", "points": 35 },
+      { "answer": "Lion", "points": 25 },
+      { "answer": "Monkey", "points": 20 },
+      { "answer": "Tiger", "points": 15 },
+      { "answer": "Snake", "points": 5 }
+    ]
+  },
+  {
+    "question": "Name a type of emoji you use all the time.",
+    "answers": [
+      { "answer": "Crying laughing face", "points": 40 },
+      { "answer": "Heart eyes", "points": 25 },
+      { "answer": "Thumbs up", "points": 15 },
+      { "answer": "Smiling face with sunglasses", "points": 10 },
+      { "answer": "Poo emoji", "points": 5 }
+    ]
+  },
+  {
+    "question": "What is the worst vegetable you can put on a pizza?",
+    "answers": [
+      { "answer": "Broccoli", "points": 40 },
+      { "answer": "Olives", "points": 25 },
+      { "answer": "Mushrooms", "points": 15 },
+      { "answer": "Onions", "points": 10 },
+      { "answer": "Peppers", "points": 5 }
+    ]
+  }
+]
