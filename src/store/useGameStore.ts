@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { GameState, Question } from "./types";
+import { debouncePersist } from "@/lib/persistence";
 
 export interface GameStore extends Omit<GameState, "currentQuestion"> {
   reset: () => void;
@@ -7,6 +8,10 @@ export interface GameStore extends Omit<GameState, "currentQuestion"> {
   setQuestionVisible: (visible: boolean) => void;
   gameFinished: boolean;
   finishGame: () => void;
+  gameCode: string | null;
+  setGameCode: (code: string | null) => void;
+  lastSavedAt?: number | null;
+  viewerCount?: number; // presence count (including admin)
 }
 
 const initialRoundState = {
@@ -26,6 +31,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
   isQuestionVisible: false,
   gameFinished: false,
   pointMultiplier: 1,
+  gameCode: null,
+  lastSavedAt: null,
+  viewerCount: 1,
+  setGameCode: (code: string | null) => set({ gameCode: code }),
   setPointMultiplier: (m: number) => set({ pointMultiplier: m }),
   ...initialRoundState,
   setTeam1: (name: string) => set({ team1: name }),
@@ -37,12 +46,14 @@ export const useGameStore = create<GameStore>((set, get) => ({
     if (get().gameFinished) return;
     if (team === "team1") set((s) => ({ score1: s.score1 + points }));
     else set((s) => ({ score2: s.score2 + points }));
+    debouncePersist();
   },
   // Direct score override (admin manual adjustment)
   setScore: (team: "team1" | "team2", value: number) => {
     if (Number.isNaN(value) || value < 0) return;
     if (team === "team1") set({ score1: Math.floor(value) });
     else set({ score2: Math.floor(value) });
+    debouncePersist();
   },
   toggleReveal: (index: number) => {
     if (get().gameFinished) return;
@@ -54,19 +65,34 @@ export const useGameStore = create<GameStore>((set, get) => ({
         next.push(...Array(q.answers.length).fill(false));
       }
       next[index] = !next[index];
-      return { revealed: next };
+      const updated = { revealed: next } as Partial<GameStore>;
+      return updated;
     });
+    debouncePersist();
   },
   addStrike: () =>
-    set((s) =>
-      get().gameFinished ? {} : { strikes: Math.min(3, s.strikes + 1) }
-    ),
+    set((s) => {
+      if (get().gameFinished) return {} as Partial<GameStore>;
+      const next = {
+        strikes: Math.min(3, s.strikes + 1),
+      } as Partial<GameStore>;
+      debouncePersist();
+      return next;
+    }),
   removeStrike: () =>
-    set((s) =>
-      get().gameFinished ? {} : { strikes: Math.max(0, s.strikes - 1) }
-    ),
+    set((s) => {
+      if (get().gameFinished) return {} as Partial<GameStore>;
+      const next = {
+        strikes: Math.max(0, s.strikes - 1),
+      } as Partial<GameStore>;
+      debouncePersist();
+      return next;
+    }),
   clearStrikes: () => {
-    if (!get().gameFinished) set({ strikes: 0 });
+    if (!get().gameFinished) {
+      set({ strikes: 0 });
+      debouncePersist();
+    }
   },
   awardRound: (team: "team1" | "team2") => {
     if (get().gameFinished) return;
@@ -83,6 +109,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     if (team === "team1") set((s) => ({ score1: s.score1 + total }));
     else set((s) => ({ score2: s.score2 + total }));
     set({ roundAwarded: true });
+    debouncePersist();
   },
   nextRound: () => {
     if (get().gameFinished) return;
@@ -91,8 +118,12 @@ export const useGameStore = create<GameStore>((set, get) => ({
       ...initialRoundState,
       isQuestionVisible: false,
     }));
+    debouncePersist();
   },
-  finishGame: () => set({ gameFinished: true, isQuestionVisible: false }),
+  finishGame: () => {
+    set({ gameFinished: true, isQuestionVisible: false });
+    debouncePersist();
+  },
   reset: () => {
     set({
       team1: "",
@@ -106,6 +137,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       gameFinished: false,
       pointMultiplier: 1,
       ...initialRoundState,
+      gameCode: null,
     });
   },
 }));

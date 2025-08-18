@@ -1,6 +1,11 @@
 import { useGameStore } from "@/store/useGameStore";
 import { useNavigate } from "react-router-dom";
 import { broadcastReset } from "@/hooks/useRealtimeGame";
+import {
+  finalizeGame,
+  deleteGameState,
+  storeGameCode,
+} from "@/lib/persistence";
 
 export const ProgressPanel = () => {
   const { nextRound, round, questions, finishGame, gameFinished, reset } =
@@ -16,12 +21,15 @@ export const ProgressPanel = () => {
 
   const handleClick = () => {
     if (gameFinished || total === 0) return;
-    if (isLast) finishGame();
-    else nextRound();
+    if (isLast) {
+      finishGame();
+      finalizeGame();
+    } else nextRound();
   };
 
-  const handleStartNew = () => {
-    // Reset local + broadcast + navigate back to setup
+  const handleStartNew = async () => {
+    await deleteGameState();
+    storeGameCode(null);
     reset();
     broadcastReset();
     navigate("/setup");

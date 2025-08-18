@@ -38,4 +38,5 @@ export type GameState = {
   setQuestionVisible?: (visible: boolean) => void;
   pointMultiplier: number;
   setPointMultiplier: (m: number) => void;
+  gameCode?: string | null;
 };

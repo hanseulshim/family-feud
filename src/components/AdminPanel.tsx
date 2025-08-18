@@ -10,11 +10,21 @@ import { RoundPointsPanel } from "./Admin/RoundPointsPanel";
 import { ProgressPanel } from "./Admin/ProgressPanel";
 import { toggleMute, isMuted } from "@/lib/sfx";
 import { MultiplierPanel } from "./Admin/MultiplierPanel";
+import { useEffect, useState as useReactState } from "react";
+import { storeGameCode } from "@/lib/persistence";
 
 const AdminPanel = () => {
   useRealtimeGame(true);
   const currentQuestion = useGameStore(currentQuestionSelector);
   const [muted, setMuted] = useState(isMuted());
+  const gameCode = useGameStore((s) => s.gameCode);
+  const lastSavedAt = useGameStore((s) => s.lastSavedAt);
+  const [copied, setCopied] = useReactState(false);
+
+  // ensure code persisted locally if admin reloads
+  useEffect(() => {
+    if (gameCode) storeGameCode(gameCode);
+  }, [gameCode]);
 
   const handleToggleMute = () => {
     toggleMute();
@@ -47,6 +57,33 @@ const AdminPanel = () => {
           <div className="flex items-center justify-between gap-4">
             <h1 className="text-3xl font-extrabold tracking-wide flex items-center gap-4">
               Control Board
+              {gameCode && (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(gameCode).then(() => {
+                        setCopied(true);
+                        setTimeout(() => setCopied(false), 1200);
+                      });
+                    }}
+                    className="text-base font-mono px-3 py-1 rounded bg-neutral-800 border border-neutral-600 tracking-widest cursor-pointer hover:bg-neutral-700 transition"
+                    title="Copy game code"
+                  >
+                    {gameCode}
+                  </button>
+                  <span className="text-xs text-neutral-400 min-w-[70px]">
+                    {copied
+                      ? "Copied"
+                      : lastSavedAt
+                      ? `Saved ${Math.max(
+                          0,
+                          Math.floor((Date.now() - lastSavedAt) / 1000)
+                        )}s ago`
+                      : "Saving..."}
+                  </span>
+                </div>
+              )}
             </h1>
             <div className="flex items-center gap-2">
               <button

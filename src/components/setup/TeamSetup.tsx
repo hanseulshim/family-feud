@@ -14,6 +14,11 @@ import {
 } from "@/components/ui/card";
 import type { Question } from "@/store/types";
 import { broadcastState } from "@/hooks/useRealtimeGame";
+import {
+  generateUniqueCode,
+  persistGameState,
+  storeGameCode,
+} from "@/lib/persistence";
 
 const TeamSetup = () => {
   const {
@@ -33,16 +38,34 @@ const TeamSetup = () => {
     setLocalQuestions(questions);
   };
 
-  const handleStartGame = () => {
-    if (team1 && team2 && localQuestions.length > 0) {
+  const [creating, setCreating] = useState(false);
+  const [code, setCode] = useState<string | null>(null);
+
+  const handleStartGame = async () => {
+    if (!(team1 && team2 && localQuestions.length > 0)) {
+      alert("Please enter names for both teams and upload questions.");
+      return;
+    }
+    try {
+      setCreating(true);
+      const gameCode = await generateUniqueCode();
       setTeam1(team1);
       setTeam2(team2);
       setQuestions(localQuestions);
-      // Defer broadcast until state has been set
-      setTimeout(() => broadcastState(), 0);
+      useGameStore.getState().setGameCode(gameCode);
+      storeGameCode(gameCode);
+      // allow store to update before broadcasting/persisting
+      setTimeout(async () => {
+        broadcastState();
+        await persistGameState({ gameCode, version: 1 });
+      }, 0);
+      setCode(gameCode);
       navigate("/admin");
-    } else {
-      alert("Please enter names for both teams and upload questions.");
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : String(e);
+      alert(msg || "Failed to start game");
+    } finally {
+      setCreating(false);
     }
   };
 
@@ -82,13 +105,22 @@ const TeamSetup = () => {
             <FileUpload onQuestionsLoaded={handleQuestionsLoaded} />
             <QuestionList questions={localQuestions} />
           </div>
-          <Button
-            onClick={handleStartGame}
-            className="max-w-xs mt-4 self-end"
-            disabled={!team1 || !team2 || localQuestions.length === 0}
-          >
-            Start Game
-          </Button>
+          <div className="flex items-center gap-4 justify-end">
+            {code && (
+              <div className="text-sm font-mono px-3 py-1 rounded bg-neutral-800 text-neutral-200 border border-neutral-700">
+                Code: {code}
+              </div>
+            )}
+            <Button
+              onClick={handleStartGame}
+              className="max-w-xs mt-4"
+              disabled={
+                !team1 || !team2 || localQuestions.length === 0 || creating
+              }
+            >
+              {creating ? "Creating..." : "Start Game"}
+            </Button>
+          </div>
         </div>
       </CardContent>
     </Card>

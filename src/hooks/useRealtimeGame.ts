@@ -1,9 +1,11 @@
 import { useEffect, useRef } from "react";
 import { supabase } from "@/lib/supabase";
 import { useGameStore } from "@/store/useGameStore";
+import { debouncePersist } from "@/lib/persistence";
 
 export interface GameSnapshot {
   version: number;
+  gameCode?: string | null;
   team1: string;
   team2: string;
   score1: number;
@@ -22,8 +24,11 @@ export interface GameSnapshot {
 let channel: ReturnType<typeof supabase.channel> | null = null;
 let sharedVersion = 0; // global incrementing version
 
-const getChannel = () => {
-  if (!channel) channel = supabase.channel("game");
+const getChannel = (code: string | null) => {
+  const name = code ? `game-${code}` : "game"; // fallback if no code yet
+  if (!channel || channel.topic !== name) {
+    channel = supabase.channel(name);
+  }
   return channel;
 };
 
@@ -36,6 +41,7 @@ const buildSnapshot = (): GameSnapshot => {
   const s = useGameStore.getState();
   return {
     version: ++sharedVersion,
+    gameCode: s.gameCode,
     team1: s.team1,
     team2: s.team2,
     score1: s.score1,
@@ -55,14 +61,27 @@ const buildSnapshot = (): GameSnapshot => {
 export const broadcastState = () => {
   if (!hasData()) return;
   const snapshot = buildSnapshot();
-  getChannel().send({ type: "broadcast", event: "state", payload: snapshot });
+  const ch = getChannel(useGameStore.getState().gameCode);
+  if (!ch) return;
+  ch.send({
+    type: "broadcast",
+    event: "state",
+    payload: snapshot,
+  });
 };
 
 export const broadcastReset = () => {
-  const send = () =>
-    getChannel().send({ type: "broadcast", event: "reset", payload: {} });
+  const send = () => {
+    const ch = getChannel(useGameStore.getState().gameCode);
+    if (!ch) return;
+    ch.send({
+      type: "broadcast",
+      event: "reset",
+      payload: {},
+    });
+  };
   if (!channel) {
-    getChannel();
+    getChannel(useGameStore.getState().gameCode);
     channel!.on("broadcast", { event: "reset" }, () => {
       useGameStore.getState().reset();
       sharedVersion = 0;
@@ -77,9 +96,11 @@ export const broadcastReset = () => {
 
 export const useRealtimeGame = (isAdmin: boolean) => {
   const versionRef = useRef(0);
+  const gameCode = useGameStore((s) => s.gameCode);
 
   useEffect(() => {
-    const ch = getChannel();
+    const ch = getChannel(gameCode);
+    if (!ch) return;
 
     // Incoming full state
     ch.on("broadcast", { event: "state" }, (payload) => {
@@ -135,7 +156,7 @@ export const useRealtimeGame = (isAdmin: boolean) => {
     });
 
     // keep subscription (no cleanup to retain singleton across mounts)
-  }, []);
+  }, [gameCode]);
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -143,11 +164,14 @@ export const useRealtimeGame = (isAdmin: boolean) => {
       if (!(state.questions.length > 0 && state.team1 && state.team2)) return;
       const snapshot = buildSnapshot();
       // versionRef only tracks latest applied remote; local increments fine
-      getChannel().send({
-        type: "broadcast",
-        event: "state",
-        payload: snapshot,
-      });
+      const ch = getChannel(state.gameCode);
+      if (ch)
+        ch.send({
+          type: "broadcast",
+          event: "state",
+          payload: snapshot,
+        });
+      debouncePersist();
     });
     return unsub;
   }, [isAdmin]);
