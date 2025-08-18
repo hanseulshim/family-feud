@@ -54,13 +54,6 @@ const Home = () => {
     navigate("/setup");
   };
 
-  const handleContinue = () => {
-    playTheme();
-    navigate("/game");
-  };
-
-  // (moved handleResumeByCode above for stable dependency useEffect)
-
   return (
     <div className="w-full max-w-5xl mx-auto bg-primary/75 rounded-2xl shadow-2xl p-12 flex flex-col items-center transition-transform duration-300 hover:scale-[1.02] hover:-translate-y-1">
       <img
@@ -68,16 +61,11 @@ const Home = () => {
         alt="Family Feud Logo"
         className="w-[40rem] max-w-full h-auto mb-10"
       />
-      <div className="flex flex-row gap-6 justify-center flex-wrap">
-        <Button onClick={handleNewGame} variant="secondary">
+      <div className="flex flex-row gap-6 justify-center flex-wrap items-stretch">
+        <Button onClick={handleNewGame} variant="secondary" className="h-10">
           Start New Game
         </Button>
-        {hasGame && (
-          <Button onClick={handleContinue} variant="secondary">
-            Continue Existing Game
-          </Button>
-        )}
-        <div className="flex items-center gap-2 bg-white/10 px-3 py-2 rounded-md">
+        <div className="flex items-center gap-2 bg-white/10 px-3 h-10 rounded-md">
           <Input
             placeholder="Game Code"
             maxLength={4}
@@ -91,12 +79,13 @@ const Home = () => {
                 void handleResumeByCode();
               }
             }}
-            className="w-24 text-center tracking-widest font-mono"
+            className="w-24 h-full text-center tracking-widest font-mono"
           />
           <Button
             variant="secondary"
             disabled={resumeCode.length !== 4 || loading}
             onClick={() => void handleResumeByCode()}
+            className="h-full"
           >
             {loading ? "Loading..." : "Resume"}
           </Button>

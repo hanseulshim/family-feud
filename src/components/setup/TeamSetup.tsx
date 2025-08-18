@@ -39,7 +39,6 @@ const TeamSetup = () => {
   };
 
   const [creating, setCreating] = useState(false);
-  const [code, setCode] = useState<string | null>(null);
 
   const handleStartGame = async () => {
     if (!(team1 && team2 && localQuestions.length > 0)) {
@@ -59,7 +58,6 @@ const TeamSetup = () => {
         broadcastState();
         await persistGameState({ gameCode, version: 1 });
       }, 0);
-      setCode(gameCode);
       navigate("/admin");
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : String(e);
@@ -106,11 +104,6 @@ const TeamSetup = () => {
             <QuestionList questions={localQuestions} />
           </div>
           <div className="flex items-center gap-4 justify-end">
-            {code && (
-              <div className="text-sm font-mono px-3 py-1 rounded bg-neutral-800 text-neutral-200 border border-neutral-700">
-                Code: {code}
-              </div>
-            )}
             <Button
               onClick={handleStartGame}
               className="max-w-xs mt-4"

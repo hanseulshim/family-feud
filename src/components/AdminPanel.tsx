@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useGameStore } from "@/store/useGameStore";
 import { currentQuestionSelector } from "@/store/selectors";
 import { useRealtimeGame } from "@/hooks/useRealtimeGame";
+import { useAutoResumeGame } from "@/hooks/useAutoResumeGame";
 import { TeamScoreboard } from "./Admin/TeamScoreboard";
 import { ViewerToggle } from "./Admin/ViewerToggle";
 import { AnswerGrid } from "./Admin/AnswerGrid";
@@ -15,6 +16,7 @@ import { storeGameCode } from "@/lib/persistence";
 
 const AdminPanel = () => {
   useRealtimeGame(true);
+  useAutoResumeGame();
   const currentQuestion = useGameStore(currentQuestionSelector);
   const [muted, setMuted] = useState(isMuted());
   const gameCode = useGameStore((s) => s.gameCode);

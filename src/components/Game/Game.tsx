@@ -4,12 +4,14 @@ import GameBoard from "./GameBoard";
 import RoundScore from "./RoundScore";
 import QuestionDisplay from "./QuestionDisplay";
 import { useRealtimeGame } from "@/hooks/useRealtimeGame";
+import { useAutoResumeGame } from "@/hooks/useAutoResumeGame";
 import AnswerBoard from "./AnswerBoard";
 import GameSummary from "./GameSummary";
 import StrikeOverlay from "./StrikeOverlay";
 
 const Game = () => {
   useRealtimeGame(false); // listen only
+  useAutoResumeGame();
   const currentQuestion = useGameStore(currentQuestionSelector);
   const gameFinished = useGameStore((s) => s.gameFinished);
 
