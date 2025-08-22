@@ -1,0 +1,102 @@
+[
+  {
+    "question": "Name something people do right before going to bed.",
+    "answers": [
+      { "answer": "Brush teeth", "points": 30 },
+      { "answer": "Read", "points": 20 },
+      { "answer": "Watch TV", "points": 18 },
+      { "answer": "Check phone", "points": 15 },
+      { "answer": "Pray", "points": 10 }
+    ]
+  },
+  {
+    "question": "Name a fruit you might put in a smoothie.",
+    "answers": [
+      { "answer": "Banana", "points": 28 },
+      { "answer": "Strawberry", "points": 25 },
+      { "answer": "Blueberry", "points": 20 },
+      { "answer": "Mango", "points": 15 },
+      { "answer": "Pineapple", "points": 12 }
+    ]
+  },
+  {
+    "question": "Name something you take with you to the pool.",
+    "answers": [
+      { "answer": "Towel", "points": 30 },
+      { "answer": "Swimsuit", "points": 24 },
+      { "answer": "Sunscreen", "points": 18 },
+      { "answer": "Goggles", "points": 15 },
+      { "answer": "Flip-flops", "points": 10 }
+    ]
+  },
+  {
+    "question": "Name a reason you might be late to school.",
+    "answers": [
+      { "answer": "Overslept", "points": 30 },
+      { "answer": "Traffic", "points": 24 },
+      { "answer": "Missed the bus", "points": 20 },
+      { "answer": "Forgot homework", "points": 15 },
+      { "answer": "Bad weather", "points": 10 }
+    ]
+  },
+  {
+    "question": "Name something you’d find in a backpack.",
+    "answers": [
+      { "answer": "Books", "points": 30 },
+      { "answer": "Pencils", "points": 24 },
+      { "answer": "Lunch", "points": 20 },
+      { "answer": "Notebook", "points": 15 },
+      { "answer": "Homework", "points": 12 }
+    ]
+  },
+  {
+    "question": "Name a holiday where people eat a big meal.",
+    "answers": [
+      { "answer": "Thanksgiving", "points": 35 },
+      { "answer": "Christmas", "points": 25 },
+      { "answer": "Easter", "points": 20 },
+      { "answer": "New Year’s", "points": 15 },
+      { "answer": "Fourth of July", "points": 10 }
+    ]
+  },
+  {
+    "question": "Name something people do on the weekend.",
+    "answers": [
+      { "answer": "Sleep in", "points": 28 },
+      { "answer": "Watch movies", "points": 24 },
+      { "answer": "Play sports", "points": 20 },
+      { "answer": "Go shopping", "points": 15 },
+      { "answer": "Visit friends", "points": 12 }
+    ]
+  },
+  {
+    "question": "Name something that makes a loud noise.",
+    "answers": [
+      { "answer": "Thunder", "points": 28 },
+      { "answer": "Fireworks", "points": 24 },
+      { "answer": "Car horn", "points": 20 },
+      { "answer": "Dog barking", "points": 15 },
+      { "answer": "Alarm clock", "points": 12 }
+    ]
+  },
+  {
+    "question": "Name something you do when you’re cold.",
+    "answers": [
+      { "answer": "Put on a jacket", "points": 30 },
+      { "answer": "Drink hot chocolate", "points": 24 },
+      { "answer": "Sit by fire", "points": 20 },
+      { "answer": "Cuddle under blanket", "points": 15 },
+      { "answer": "Shiver", "points": 12 }
+    ]
+  },
+  {
+    "question": "Name something people bring on a camping trip.",
+    "answers": [
+      { "answer": "Tent", "points": 30 },
+      { "answer": "Sleeping bag", "points": 24 },
+      { "answer": "Food", "points": 20 },
+      { "answer": "Flashlight", "points": 15 },
+      { "answer": "Bug spray", "points": 12 }
+    ]
+  }
+]

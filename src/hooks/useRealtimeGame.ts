@@ -12,6 +12,8 @@ export interface GameSnapshot {
   score2: number;
   round: number;
   questions: ReturnType<typeof useGameStore.getState>["questions"];
+  fastQuestions?: ReturnType<typeof useGameStore.getState>["fastQuestions"];
+  isFastMoney?: boolean;
   currentTeam: "team1" | "team2";
   isQuestionVisible: boolean;
   revealed: boolean[];
@@ -19,6 +21,16 @@ export interface GameSnapshot {
   roundAwarded: boolean;
   gameFinished: boolean;
   pointMultiplier: number; // added
+  fmTimer?: ReturnType<typeof useGameStore.getState>["fmTimer"];
+  fmResponses?: ReturnType<typeof useGameStore.getState>["fmResponses"];
+  // Legacy
+  fmViewerMode?: ReturnType<typeof useGameStore.getState>["fmViewerMode"];
+  fmAnswerVisible?: ReturnType<typeof useGameStore.getState>["fmAnswerVisible"];
+  fmAwarded?: ReturnType<typeof useGameStore.getState>["fmAwarded"];
+  fmAwardedIdx?: ReturnType<typeof useGameStore.getState>["fmAwardedIdx"];
+  // New visibility flags
+  fmAnswersVisible?: boolean;
+  fmTimerVisible?: boolean;
 }
 
 let channel: ReturnType<typeof supabase.channel> | null = null;
@@ -32,9 +44,12 @@ const getChannel = (code: string | null) => {
   return channel;
 };
 
+// Loosen: allow broadcasting when we at least have regular or fast questions
 const hasData = () => {
   const s = useGameStore.getState();
-  return s.questions.length > 0 && !!s.team1 && !!s.team2;
+  const haveQs =
+    (s.questions?.length || 0) > 0 || (s.fastQuestions?.length || 0) > 0;
+  return haveQs; // no longer require team names for realtime
 };
 
 const buildSnapshot = (): GameSnapshot => {
@@ -48,6 +63,8 @@ const buildSnapshot = (): GameSnapshot => {
     score2: s.score2,
     round: s.round,
     questions: s.questions,
+    fastQuestions: s.fastQuestions,
+    isFastMoney: s.isFastMoney,
     currentTeam: s.currentTeam,
     isQuestionVisible: s.isQuestionVisible,
     revealed: s.revealed,
@@ -55,7 +72,15 @@ const buildSnapshot = (): GameSnapshot => {
     roundAwarded: s.roundAwarded,
     gameFinished: s.gameFinished,
     pointMultiplier: s.pointMultiplier,
-  };
+    fmTimer: s.fmTimer,
+    fmResponses: s.fmResponses,
+    fmViewerMode: s.fmViewerMode,
+    fmAnswerVisible: s.fmAnswerVisible,
+    fmAwarded: s.fmAwarded,
+    fmAwardedIdx: s.fmAwardedIdx,
+    fmAnswersVisible: s.fmAnswersVisible,
+    fmTimerVisible: s.fmTimerVisible,
+  } as GameSnapshot;
 };
 
 export const broadcastState = () => {
@@ -117,6 +142,8 @@ export const useRealtimeGame = (isAdmin: boolean) => {
           score2: snap.score2,
           round: snap.round,
           questions: snap.questions,
+          fastQuestions: snap.fastQuestions || [],
+          isFastMoney: snap.isFastMoney ?? false,
           currentTeam: snap.currentTeam,
           isQuestionVisible: snap.isQuestionVisible,
           revealed: snap.revealed || [],
@@ -124,6 +151,14 @@ export const useRealtimeGame = (isAdmin: boolean) => {
           roundAwarded: snap.roundAwarded ?? false,
           gameFinished: snap.gameFinished ?? false,
           pointMultiplier: snap.pointMultiplier ?? 1,
+          fmTimer: snap.fmTimer,
+          fmResponses: snap.fmResponses || [],
+          fmViewerMode: snap.fmViewerMode || "answers",
+          fmAnswerVisible: snap.fmAnswerVisible || [],
+          fmAwarded: snap.fmAwarded || [],
+          fmAwardedIdx: snap.fmAwardedIdx || [],
+          fmAnswersVisible: snap.fmAnswersVisible ?? true,
+          fmTimerVisible: snap.fmTimerVisible ?? true,
         },
         false
       );
@@ -155,15 +190,18 @@ export const useRealtimeGame = (isAdmin: boolean) => {
       }
     });
 
-    // keep subscription (no cleanup to retain singleton across mounts)
+    // keep subscription
   }, [gameCode]);
 
   useEffect(() => {
     if (!isAdmin) return;
     const unsub = useGameStore.subscribe((state) => {
-      if (!(state.questions.length > 0 && state.team1 && state.team2)) return;
+      // Broadcast any time we have at least some questions (regular or fast)
+      const haveQs =
+        (state.questions?.length || 0) > 0 ||
+        (state.fastQuestions?.length || 0) > 0;
+      if (!haveQs) return;
       const snapshot = buildSnapshot();
-      // versionRef only tracks latest applied remote; local increments fine
       const ch = getChannel(state.gameCode);
       if (ch)
         ch.send({

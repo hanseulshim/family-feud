@@ -1,11 +1,13 @@
 import { useGameStore } from "@/store/useGameStore";
 import { useMemo } from "react";
+import { fmTotalPointsSelector } from "@/store/selectors";
 
 const GameSummary = () => {
   const team1 = useGameStore((s) => s.team1 || "Team 1");
   const team2 = useGameStore((s) => s.team2 || "Team 2");
   const score1 = useGameStore((s) => s.score1);
   const score2 = useGameStore((s) => s.score2);
+  const fmTotal = useGameStore(fmTotalPointsSelector);
   const tie = score1 === score2;
   const ordered = useMemo(() => {
     if (tie)
@@ -30,6 +32,17 @@ const GameSummary = () => {
       <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight bg-gradient-to-b from-amber-100 via-amber-300 to-amber-500 text-transparent bg-clip-text drop-shadow-[0_6px_18px_rgba(0,0,0,0.45)]">
         Game Over
       </h1>
+      {/* Fast Money summary only */}
+      <div className="flex items-center justify-center">
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-neutral-900/60 border border-neutral-700/60">
+          <span className="text-xs uppercase tracking-wider text-neutral-400">
+            Fast Money
+          </span>
+          <span className="text-2xl md:text-3xl font-bold text-neutral-100 tabular-nums">
+            {fmTotal}
+          </span>
+        </div>
+      </div>
       {tie ? (
         <div className="space-y-6">
           <div className="text-3xl md:text-5xl font-bold text-neutral-100 flex items-center justify-center gap-4">

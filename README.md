@@ -7,3 +7,5 @@ TODOS:
 5. Generate code in case of disconnects and put it in db
 6. Ability to custom set team scores [x]
 7. have a menu to go to different pages [x]
+8. Fast Money []
+9. Remove questions in /setup []

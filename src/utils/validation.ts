@@ -5,7 +5,7 @@ const QuestionSchema = z.object({
   answers: z.array(
     z.object({
       answer: z.string(),
-      points: z.number(),
+      points: z.coerce.number().int().nonnegative(),
     })
   ),
 });

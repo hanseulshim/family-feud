@@ -8,12 +8,14 @@ import { useAutoResumeGame } from "@/hooks/useAutoResumeGame";
 import AnswerBoard from "./AnswerBoard";
 import GameSummary from "./GameSummary";
 import StrikeOverlay from "./StrikeOverlay";
+import FastMoney from "./FastMoney";
 
 const Game = () => {
   useRealtimeGame(false); // listen only
   useAutoResumeGame();
   const currentQuestion = useGameStore(currentQuestionSelector);
   const gameFinished = useGameStore((s) => s.gameFinished);
+  const isFastMoney = useGameStore((s) => s.isFastMoney);
 
   if (gameFinished) {
     return (
@@ -31,6 +33,10 @@ const Game = () => {
         </div>
       </GameBoard>
     );
+  }
+
+  if (isFastMoney) {
+    return <FastMoney />;
   }
 
   return (

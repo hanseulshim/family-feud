@@ -27,15 +27,30 @@ const TeamSetup = () => {
     setTeam1,
     setTeam2,
     setQuestions,
+    setFastQuestions,
     questions,
+    fastQuestions,
   } = useGameStore();
   const [team1, setTeam1Local] = useState(contextTeam1);
   const [team2, setTeam2Local] = useState(contextTeam2);
-  const [localQuestions, setLocalQuestions] = useState<Question[]>(questions);
+
+  // Prefill from current game: regular questions, and existing fast questions separately
+  const initialRegular = questions;
+  const [localQuestions, setLocalQuestions] = useState<Question[]>(
+    initialRegular || []
+  );
+  const [fastMoneyQuestions, setFastMoneyQuestions] = useState<Question[]>(
+    fastQuestions || []
+  );
+
   const navigate = useNavigate();
 
   const handleQuestionsLoaded = (questions: Question[]) => {
     setLocalQuestions(questions);
+  };
+
+  const handleFastMoneyLoaded = (questions: Question[]) => {
+    setFastMoneyQuestions(questions);
   };
 
   const [creating, setCreating] = useState(false);
@@ -50,7 +65,9 @@ const TeamSetup = () => {
       const gameCode = await generateUniqueCode();
       setTeam1(team1);
       setTeam2(team2);
+      // Save regular questions and fast questions separately
       setQuestions(localQuestions);
+      setFastQuestions?.(fastMoneyQuestions);
       useGameStore.getState().setGameCode(gameCode);
       storeGameCode(gameCode);
       // allow store to update before broadcasting/persisting
@@ -100,9 +117,35 @@ const TeamSetup = () => {
             <p className="text-sm text-muted-foreground mb-2">
               Upload a JSON file with your game questions.
             </p>
-            <FileUpload onQuestionsLoaded={handleQuestionsLoaded} />
+            <FileUpload
+              inputId="questions"
+              onQuestionsLoaded={handleQuestionsLoaded}
+            />
             <QuestionList questions={localQuestions} />
           </div>
+
+          <div className="mt-6">
+            <h2 className="text-lg font-bold mb-2">
+              Optional: Upload Fast Money
+            </h2>
+            <p className="text-sm text-muted-foreground mb-2">
+              Upload a JSON file for Fast Money questions. These will be kept
+              separate and used when you start Fast Money.
+            </p>
+            <FileUpload
+              inputId="fast-money"
+              onQuestionsLoaded={handleFastMoneyLoaded}
+            />
+            {fastMoneyQuestions.length > 0 && (
+              <div className="mt-3">
+                <div className="text-xs font-semibold text-gray-700 mb-2">
+                  Fast Money Preview ({fastMoneyQuestions.length})
+                </div>
+                <QuestionList questions={fastMoneyQuestions} />
+              </div>
+            )}
+          </div>
+
           <div className="flex items-center gap-4 justify-end">
             <Button
               onClick={handleStartGame}
